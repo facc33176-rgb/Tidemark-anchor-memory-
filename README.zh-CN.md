@@ -127,6 +127,20 @@ python scripts/rebuild_projections.py --source-db ~/.local/share/tidemark/memori
 - **写之前先查重**：定时总结对话时，同一件事很容易被写好几遍。`store()` 会先召回几条相似的，字面重合度够高就跳过。
 - **向量挂了也别什么都想不起来**：key 欠费、网络断了的时候，`recall()` 自动退回到关键字扫描最近的记忆（整词命中 3 分、中文两字片段命中各 1 分），并在结果里标明 `fallback: keyword`，让模型知道这是保底结果。
 
+## 8. 配合 Seen 看图
+
+[Seen](https://github.com/facc33176-rgb/Seen) 是我们的另一个项目：让陪伴型 AI 看懂她发来的每一张图，细心地看、安静地记、偶尔替她做点事。Seen 负责看，Tidemark 负责记，两个一起用不用自己写中间层。在 Seen 那边加一个设置就行：
+
+```bash
+SEEN_TIDEMARK_URL=http://127.0.0.1:8765 npm start   # 在 Seen 的目录里
+```
+
+- 值得记住的图，Seen 会通过 `POST /api/store` 写一条进来，tag 带 `seen,photo` 和类型；她长按「记下这张图」的存成长期（`tier: long`）。
+- 一张图最多一条，编号固定为 `seen-p<图片编号>`：重看会覆盖，不会越存越多。
+- 她点「这条别记」，Seen 会调 `POST /api/remove` 把这条也删掉。
+- 之后用 `/api/recall` 或 MCP 搜记忆时，照片里的事会和聊天里的事一起被想起。
+- 注意 Seen 的许可证和 Tidemark 不一样：Seen 是 PolyForm Noncommercial 1.0.0，禁止商用。
+
 ## 常见问题
 
 **启动报 `No module named 'mcp.server.fastmcp'`**：装到了 mcp 2.x。本仓库已把依赖钉在 `mcp<2`，重新 `pip install -e ".[server]"` 即可。

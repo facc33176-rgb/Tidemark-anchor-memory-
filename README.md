@@ -164,6 +164,16 @@ examples/     OAuth interface shape, health dashboard, SiliconFlow env, a stdlib
 docs/         architecture notes
 ```
 
+## Works with Seen
+
+[Seen](https://github.com/facc33176-rgb/Seen) is our companion project that gives an AI companion eyes for the photos its person sends. Point it at Tidemark and memories from photos land here directly:
+
+```bash
+SEEN_TIDEMARK_URL=http://127.0.0.1:8765 npm start   # in the Seen checkout
+```
+
+Seen stores at most one memory per photo through `POST /api/store` (id `seen-p<photo id>`, tag `seen,photo,...`; photos the person explicitly asked to keep use `tier: long`), overwrites it if the photo is looked at again, and removes it with `POST /api/remove` when she says "forget this". Photo memories then surface in `/api/recall` and the MCP tools alongside everything else. Note that Seen is licensed separately (PolyForm Noncommercial 1.0.0, no commercial use).
+
 ## Upstream
 
 This project is a heavily modified derivative of
